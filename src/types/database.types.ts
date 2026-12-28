@@ -64,13 +64,6 @@ export type Database = {
             referencedRelation: "scramble"
             referencedColumns: ["scramble_id"]
           },
-          {
-            foreignKeyName: "solves_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "user"
-            referencedColumns: ["user_id"]
-          },
         ]
       }
       user: {
