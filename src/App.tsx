@@ -11,12 +11,17 @@ type TimerState = 'idle' | 'holding' | 'ready' | 'running' | 'stopped'
 function App() {
   const [scramble, setScramble] = useState<string | null>(null)
   const [submitMessage, setSubmitMessage] = useState<string | null>(null)
-  const scrambleIdRef = useRef<string | null>(null); 
+  const scrambleIdRef = useRef<string | null>(null) 
 
   // Timer state
   const [timerState, setTimerState] = useState<TimerState>('idle')
   const [elapsed, setElapsed] = useState(0)
   const [currentTime, setCurrentTime] = useState(0)
+
+
+  const [scrambleLoading, setScrambleLoading] = useState(true)
+  const [scrambleError, setScrambleError] = useState<string | null>(null)
+
 
   // Refs for precise timing and keyboard handling
   const startTimeRef = useRef<number | null>(null)
@@ -28,26 +33,37 @@ function App() {
     setTimerState(state)
   }
 
-  async function getScramble() {
-    const today = new Date().toLocaleDateString('en-CA')
+  useEffect(() => {
+    let cancelled = false
+
+    async function loadScramble() {
+      const today = new Date().toLocaleDateString('en-CA')
+
       const { data, error } = await supabase
         .from('scramble')
         .select('scramble, scramble_id')
         .eq('date', today)
         .single()
 
+      if (cancelled) return
+
       if (error) {
-        console.log(error)
+        console.error(error)
+        setScrambleError('Couldn\'t load today\'s scramble.')
+        setScrambleLoading(false)
         return
       }
 
       scrambleIdRef.current = data.scramble_id
       setScramble(data.scramble)
+      setScrambleLoading(false)
     }
 
-  // getting daily scramble 
-  useEffect(() => {
-    getScramble()
+    loadScramble()
+
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   // Timer keyboard controls
@@ -151,39 +167,37 @@ function App() {
 
   async function signIn() {
 
-     const { data: {session}} = await supabase.auth.getSession()
+    const { data: {session}} = await supabase.auth.getSession()
 
     if (!session) {
-       const { data, error } = await supabase.auth.signInAnonymously()
+      const { error } = await supabase.auth.signInAnonymously()
     
       if (error) {
         console.log(error)
         return 
       }
     }
-
-    getScramble()
   }
 
   async function submitTime() {
 
     if (elapsed <= 0 || timerState !== 'stopped') { 
       console.log(`submitted invalid time: ${elapsed}`)
-      setSubmitMessage("Please enter a valid timer state")
+      setSubmitMessage('Please enter a valid timer state')
       return
     }
       
     const { data: {session}} = await supabase.auth.getSession()
 
     if (!session) {
-      console.log("submitted time without auth")
-      setSubmitMessage("Please login as guest or with an account")
+      console.log('submitted time without auth')
+      setSubmitMessage('Please login as guest or with an account')
       return
     }
 
     if (!scrambleIdRef.current) {
-      console.log("submitted time without scramble_id")
-      setSubmitMessage("Please try again, issues with scramble")
+      console.log('submitted time without scramble_id')
+      setSubmitMessage('Please try again, issues with scramble')
       return
     }
 
@@ -214,7 +228,7 @@ function App() {
         <h1>Daily Solve</h1>
 
         <button type="button" onClick={signIn}>
-          {"Sign in anonymously"}
+          {'Sign in anonymously'}
         </button>
       </section>
 
@@ -223,6 +237,13 @@ function App() {
           <h2>Today's Scramble</h2>
           <p>{scramble ?? 'Loading scramble...'}</p>
         </div>
+        {scrambleLoading ? (
+          <p>Loading scramble...</p>
+        ) : scrambleError ? (
+          <p>{scrambleError}</p>
+        ) : (
+          <p>{scramble}</p>
+        )}
 
         <div id="social">
           <h2>Timer</h2>
