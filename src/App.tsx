@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import heroImg from './assets/hero.png'
 import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
@@ -6,7 +6,39 @@ import { supabase } from './utils/supabase'
 import './App.css'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [scramble, setScramble] = useState<string | null>(null)
+
+  useEffect(() => {
+    const today = new Date().toLocaleDateString('en-CA');
+
+    async function getScramble(){ 
+      const {data, error} = await supabase.from('scramble')
+      .select('scramble')
+      .eq('date', today)
+      .single()
+
+      if (error) {
+        console.log(error)
+        return 
+      }
+      else {
+        console.log( `setting scramble to ${data.scramble}`)
+        setScramble(data.scramble) 
+      }
+    }
+
+    getScramble()
+
+  }, [])
+
+
+   async function signIn() {
+    const { data, error } = await supabase.auth.signInAnonymously()
+    console.log(data)
+    console.log(error)
+
+  }
+
 
   return (
     <>
@@ -25,9 +57,9 @@ function App() {
         <button
           type="button"
           className="counter"
-          onClick={() => setCount((count) => count + 1)}
+          onClick={() => signIn()}
         >
-          Count is {count}
+          Get Started 
         </button>
       </section>
 
@@ -38,7 +70,7 @@ function App() {
           <svg className="icon" role="presentation" aria-hidden="true">
             <use href="/icons.svg#documentation-icon"></use>
           </svg>
-          <h2>Documentation</h2>
+          <h2>Scramble: {scramble}</h2>
           <p>Your questions, answered</p>
           <ul>
             <li>
