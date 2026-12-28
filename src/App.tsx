@@ -10,6 +10,8 @@ type TimerState = 'idle' | 'holding' | 'ready' | 'running' | 'stopped'
 
 function App() {
   const [scramble, setScramble] = useState<string | null>(null)
+  const [submitMessage, setSubmitMessage] = useState<string | null>(null)
+  const scrambleIdRef = useRef<string | null>(null); 
 
   // Timer state
   const [timerState, setTimerState] = useState<TimerState>('idle')
@@ -26,13 +28,11 @@ function App() {
     setTimerState(state)
   }
 
-  useEffect(() => {
+  async function getScramble() {
     const today = new Date().toLocaleDateString('en-CA')
-
-    async function getScramble() {
       const { data, error } = await supabase
         .from('scramble')
-        .select('scramble')
+        .select('scramble, scramble_id')
         .eq('date', today)
         .single()
 
@@ -41,9 +41,12 @@ function App() {
         return
       }
 
+      scrambleIdRef.current = data.scramble_id
       setScramble(data.scramble)
     }
 
+  // getting daily scramble 
+  useEffect(() => {
     getScramble()
   }, [])
 
@@ -148,12 +151,53 @@ function App() {
 
   async function signIn() {
     const { data, error } = await supabase.auth.signInAnonymously()
-    console.log(data)
-    console.log(error)
+    
+    if (error) {
+      console.log(error)
+      return 
+    }
+    getScramble()
   }
+
+  async function submitTime() {
+
+    if (elapsed <= 0) { 
+      console.log(`submitted invalid time: ${elapsed}`)
+      setSubmitMessage("Please login as guest or with an account")
+      return
+    }
+     
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    if (!user) {
+      console.log("submitted time without auth")
+      setSubmitMessage("Please login as guest or with an account")
+      return
+    }
+
+    if (!scrambleIdRef.current) {
+      console.log("submitted time without scramble_id")
+      setSubmitMessage("Please try again, issues with scramble")
+      return
+    }
+
+    const { error } = await supabase
+      .from('solves')
+      .insert({ user_id: user.id, scramble_id: scrambleIdRef.current, solve_time: elapsed})
+
+    if (error) console.error(error)
+
+    
+
+  }
+
+
 
   return (
     <>
+    
       <section id="center">
         <div className="hero">
           <img src={heroImg} className="base" width="170" height="179" alt="" />
@@ -164,7 +208,7 @@ function App() {
         <h1>Daily Solve</h1>
 
         <button type="button" onClick={signIn}>
-          Sign in anonymously
+          {"Sign in anonymously"}
         </button>
       </section>
 
@@ -204,6 +248,8 @@ function App() {
           </p>
         </div>
         {/* TODO: submit button which wires to supabase insert for this user, only works if elapsed is > 0  */}
+        <button onClick={submitTime}>Submit Time</button>
+        {submitMessage && <p>{submitMessage}</p>}
       </section>
     </>
   )
