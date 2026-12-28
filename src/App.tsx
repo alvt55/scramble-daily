@@ -150,28 +150,32 @@ function App() {
   }
 
   async function signIn() {
-    const { data, error } = await supabase.auth.signInAnonymously()
+
+     const { data: {session}} = await supabase.auth.getSession()
+
+    if (!session) {
+       const { data, error } = await supabase.auth.signInAnonymously()
     
-    if (error) {
-      console.log(error)
-      return 
+      if (error) {
+        console.log(error)
+        return 
+      }
     }
+
     getScramble()
   }
 
   async function submitTime() {
 
-    if (elapsed <= 0) { 
+    if (elapsed <= 0 || timerState !== 'stopped') { 
       console.log(`submitted invalid time: ${elapsed}`)
-      setSubmitMessage("Please login as guest or with an account")
+      setSubmitMessage("Please enter a valid timer state")
       return
     }
-     
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
+      
+    const { data: {session}} = await supabase.auth.getSession()
 
-    if (!user) {
+    if (!session) {
       console.log("submitted time without auth")
       setSubmitMessage("Please login as guest or with an account")
       return
@@ -185,9 +189,11 @@ function App() {
 
     const { error } = await supabase
       .from('solves')
-      .insert({ user_id: user.id, scramble_id: scrambleIdRef.current, solve_time: elapsed})
+      .insert({ user_id: session.user.id, scramble_id: scrambleIdRef.current, solve_time: elapsed})
 
     if (error) console.error(error)
+    else setSubmitMessage(`Submitted time ${elapsed}`)
+    
 
     
 
@@ -247,7 +253,6 @@ function App() {
             {timerState === 'stopped' && 'Press SPACE for another solve'}
           </p>
         </div>
-        {/* TODO: submit button which wires to supabase insert for this user, only works if elapsed is > 0  */}
         <button onClick={submitTime}>Submit Time</button>
         {submitMessage && <p>{submitMessage}</p>}
       </section>
