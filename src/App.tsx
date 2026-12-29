@@ -208,10 +208,12 @@ function App() {
       .from('solves')
       .insert({ user_id: session.user.id, scramble_id: scrambleIdRef.current, solve_time: elapsed})
 
-    if (error) console.error(error)
-    else setSubmitMessage(`Submitted time ${elapsed}`)
-    
-
+    if (error) {
+      console.error(error)
+      setSubmitMessage('Failed to submit solve. Please try again.')
+    } else {
+      setSubmitMessage(`Submitted time ${formatTime(elapsed)}`)
+    }
     
 
   }
