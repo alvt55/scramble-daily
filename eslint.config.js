@@ -9,6 +9,10 @@ import stylistic from '@stylistic/eslint-plugin'
 export default defineConfig([
   globalIgnores(['dist']),
   {
+    ignores: [
+      'src/types/**',
+      'supabase/**'
+    ],
     files: ['**/*.{ts,tsx}'],
     extends: [
       js.configs.recommended,
