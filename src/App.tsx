@@ -36,6 +36,20 @@ function App() {
   useEffect(() => {
     let cancelled = false
 
+    async function signIn() {
+
+      const { data: {session}} = await supabase.auth.getSession()
+
+      if (!session) {
+        const { error } = await supabase.auth.signInAnonymously()
+    
+        if (error) {
+          console.log(error)
+          return 
+        }
+      }
+    }
+
     async function loadScramble() {
       const today = new Date().toLocaleDateString('en-CA')
 
@@ -60,9 +74,10 @@ function App() {
     }
 
     loadScramble()
+    signIn()
 
     return () => {
-      cancelled = true
+      cancelled = true // preventing state changes after unmount
     }
   }, [])
 
@@ -165,19 +180,7 @@ function App() {
     return (ms / 1000).toFixed(2)
   }
 
-  async function signIn() {
-
-    const { data: {session}} = await supabase.auth.getSession()
-
-    if (!session) {
-      const { error } = await supabase.auth.signInAnonymously()
-    
-      if (error) {
-        console.log(error)
-        return 
-      }
-    }
-  }
+  
 
   async function submitTime() {
 
@@ -226,10 +229,6 @@ function App() {
         </div>
 
         <h1>Daily Solve</h1>
-
-        <button type="button" onClick={signIn}>
-          {'Sign in anonymously'}
-        </button>
       </section>
 
       <section id="next-steps">
