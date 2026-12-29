@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
 import { supabase } from './utils/supabase'
+import './social.css'
 
 type TimerState = 'idle' | 'holding' | 'ready' | 'running' | 'stopped'
 
@@ -219,64 +217,37 @@ function Home() {
 
 
   return (
-    <>
-    
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-
-        <h1>Daily Solve</h1>
+    <main className="home-page">
+      <section className="home-scramble">
+        <p className="social-eyebrow">TODAY'S SCRAMBLE</p>
+        {scrambleLoading ? (
+          <p className="home-scramble-message" role="status">Loading scramble...</p>
+        ) : scrambleError ? (
+          <p className="home-scramble-message feed-error" role="alert">{scrambleError}</p>
+        ) : (
+          <code className="home-scramble-code">{scramble}</code>
+        )}
       </section>
 
-      <section id="next-steps">
-        <div id="docs">
-          <h2>Today's Scramble</h2>
-          <p>{scramble ?? 'Loading scramble...'}</p>
-        </div>
-        {scrambleLoading ? (
-          <p>Loading scramble...</p>
-        ) : scrambleError ? (
-          <p>{scrambleError}</p>
-        ) : (
-          <p>{scramble}</p>
-        )}
-
-        <div id="social">
-          <h2>Timer</h2>
-
-          <div
-            style={{
-              fontSize: '64px',
-              fontWeight: 'bold',
-              color:
-                timerState === 'ready'
-                  ? '#16a34a'
-                  : timerState === 'holding'
-                    ? '#eab308'
-                    : 'inherit',
-              userSelect: 'none',
-            }}
-          >
-            {timerState === 'running'
-              ? formatTime(currentTime)
-              : formatTime(elapsed)}
-          </div>
-
-          <p>
+      <section className="home-timer" aria-label="Solve timer">
+        <div className="home-timer-readout">
+          <p className="social-eyebrow">DAILY SOLVE</p>
+          <p className={`home-time timer-${timerState}`} aria-live="off">
+            {timerState === 'running' ? formatTime(currentTime) : formatTime(elapsed)}
+            <span>s</span>
+          </p>
+          <p className="home-timer-instruction" role="status">
             {timerState === 'idle' && 'Hold SPACE to prepare'}
             {timerState === 'holding' && 'Keep holding...'}
             {timerState === 'ready' && 'Release to start!'}
             {timerState === 'running' && 'Press SPACE to stop'}
             {timerState === 'stopped' && 'Press SPACE for another solve'}
           </p>
+          <button className="home-submit" onClick={submitTime}>Submit time</button>
+          {submitMessage && <p className="home-submit-message" role="status">{submitMessage}</p>}
         </div>
-        <button onClick={submitTime}>Submit Time</button>
-        {submitMessage && <p>{submitMessage}</p>}
       </section>
-    </>
+    </main>
   )
 }
 
