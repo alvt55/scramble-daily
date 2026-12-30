@@ -200,6 +200,20 @@ function Home() {
       return
     }
 
+    const { data } = await supabase
+      .from('solves')
+      .select('*')
+      .eq('user_id', session.user.id)
+      .eq('scramble_id', scrambleIdRef.current)
+      .single()
+
+    if (data) {
+      console.log('submitted time for already solved scramble')
+      setSubmitMessage('You have already submitted a solve for today\'s scramble.')
+      return
+    }
+
+
     const { error } = await supabase
       .from('solves')
       .insert({ user_id: session.user.id, scramble_id: scrambleIdRef.current, solve_time: elapsed})

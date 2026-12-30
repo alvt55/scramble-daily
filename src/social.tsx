@@ -8,6 +8,7 @@ function formatTime(milliseconds: number) {
   return (milliseconds / 1000).toFixed(2)
 }
 
+// TODO: today currently includes yesterdays solves, maybe something to do with the timezone of server or date string
 async function loadTodaySolves() {
   const today = new Date().toLocaleDateString('en-CA')
 
