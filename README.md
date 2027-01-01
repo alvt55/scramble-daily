@@ -1,75 +1,26 @@
-# React + TypeScript + Vite
+# Daily Solve
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## About
 
-Currently, two official plugins are available:
+Daily Solve is a daily speedcubing challenge. Everyone gets the same scramble for the day, times their solve, and compares their result with other cubers. The goal is to keep daily competition simple while making it easier to learn from how others solve the same scramble.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## MVP Summary
 
-## React Compiler
+- Show the daily 3x3 scramble, shared across users and based on the Pacific Time date.
+- Time solves in the browser using the spacebar: hold to prepare, release to start, and press again to stop.
+- Display times to hundredths of a second.
+- Let users submit one solve for the daily scramble.
+- Show submitted times in a leaderboard-style feed, ordered from fastest to slowest.
+- Use anonymous Supabase authentication to associate solves with a user.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Stack
 
-## Expanding the ESLint configuration
+- React, TypeScript, and Vite
+- PostgreSQL and Supabase for data and authentication
+- Vercel for MVP deployment
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Additional Steps
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
-
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+- Add solve reconstructions that users can share and compare.
+- Support video submissions for solve verification.
+- Add hCaptcha to help detect automated submissions.
