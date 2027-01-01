@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './utils/supabase'
+import { DAILY_TIME_ZONE, getDailyDate } from './utils/dailyDate'
 import './social.css'
 
 type TodaySolve = NonNullable<Awaited<ReturnType<typeof loadTodaySolves>>['data']>[number]
@@ -8,13 +9,12 @@ function formatTime(milliseconds: number) {
   return (milliseconds / 1000).toFixed(2)
 }
 
-// TODO: today currently includes yesterdays solves, maybe something to do with the timezone of server or date string
 async function loadTodaySolves() {
-  const today = new Date().toLocaleDateString('en-CA')
+  const today = getDailyDate()
 
   return supabase
     .from('solves')
-    .select('user_id, solve_time, scramble(scramble, puzzle_type, date)')
+    .select('user_id, solve_time, scramble!inner(scramble, puzzle_type, date)')
     .eq('scramble.date', today)
     .order('solve_time', { ascending: true })
 }
@@ -52,6 +52,7 @@ function Social() {
     weekday: 'long',
     month: 'long',
     day: 'numeric',
+    timeZone: DAILY_TIME_ZONE,
   }).format(new Date())
 
   return (

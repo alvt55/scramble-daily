@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from './utils/supabase'
+import { getDailyDate } from './utils/dailyDate'
 import './social.css'
 
 type TimerState = 'idle' | 'holding' | 'ready' | 'running' | 'stopped'
@@ -47,7 +48,7 @@ function Home() {
     }
 
     async function loadScramble() {
-      const today = new Date().toLocaleDateString('en-CA')
+      const today = getDailyDate()
 
       const { data, error } = await supabase
         .from('scramble')
